@@ -1,0 +1,79 @@
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Le SDK Android est préinstallé sur les machines ubuntu-latest (ANDROID_HOME).
+      - name: Licences du SDK Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Interface (Vite) + synchronisation Capacitor
+        run: |
+          npm run build
+          npx cap sync android
+
+      # Optionnel : clé de production (Play Store) via les secrets du dépôt
+      # RPILOT_KEYSTORE_BASE64 + RPILOT_KEYSTORE_PASSWORD. Sans eux, la clé partagée du dépôt est utilisée.
+      - name: Clé de production (si configurée)
+        env:
+          KS_B64: ${{ secrets.RPILOT_KEYSTORE_BASE64 }}
+        if: ${{ env.KS_B64 != '' }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RPILOT_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Compilation de l'APK
+        working-directory: app/android
+        env:
+          RPILOT_KEYSTORE_PASSWORD: ${{ secrets.RPILOT_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/RPilot-$VERSION_NAME.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RPilot-${{ env.VERSION_NAME }}
+          path: RPilot-*.apk
+
+      - name: Publication (onglet Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION_NAME }}
+          name: RPilot ${{ env.VERSION_NAME }}
+          files: RPilot-*.apk
+          body: APK Android de RPilot. Sur le téléphone, ouvrez le fichier et autorisez l'installation depuis cette source.

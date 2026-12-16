@@ -1,0 +1,12 @@
+node_modules/
+app/dist/
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/capacitor-cordova-android-plugins/build/
+app/android/local.properties
+*.apk
+.DS_Store
+.idea/
+shots/
+shot*.py
