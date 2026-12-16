@@ -11,7 +11,8 @@ export async function openSite(path = 'menu_modules_regipilot.php', isPublic = f
     try { url = (await post('sso', { path })).url; }
     catch (e) { toast(e.message, 'error'); return; }
   }
-  if (!native) { window.open(url, '_blank'); return; }
+  // Version web : le site s'ouvre dans la même app (bouton « Version terrain » pour revenir).
+  if (!native) { location.href = url; return; }
   try {
     await InAppBrowser.openInWebView({
       url,
@@ -35,9 +36,13 @@ const EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png',
 export async function openDocument(query, name = 'document', mime = 'application/pdf') {
   const url = fileUrl(query);
   if (!native) {
-    const r = await fetch(url, { headers: { 'X-Mobile-Token': getToken() } });
-    if (!r.ok) return toast('Document indisponible.', 'error');
-    window.open(URL.createObjectURL(await r.blob()), '_blank');
+    const win = window.open('', '_blank');
+    try {
+      const r = await fetch(url, { headers: { 'X-Mobile-Token': getToken() } });
+      if (!r.ok) throw new Error();
+      const blobUrl = URL.createObjectURL(await r.blob());
+      if (win) win.location.href = blobUrl; else location.href = blobUrl;
+    } catch { win?.close(); toast('Document indisponible.', 'error'); }
     return;
   }
   toast('Ouverture du document…');

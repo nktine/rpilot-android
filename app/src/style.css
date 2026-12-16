@@ -32,7 +32,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--navy-900); }
+html, body { margin: 0; height: 100%; background: var(--navy-900); -webkit-text-size-adjust: 100%; }
 body {
   font-family: var(--font); color: var(--text); font-size: 15px; line-height: 1.45;
   -webkit-font-smoothing: antialiased; overscroll-behavior: none; user-select: none; -webkit-user-select: none;
@@ -189,7 +189,7 @@ svg.lucide { width: 20px; height: 20px; stroke-width: 2; flex: none; }
   margin: 8px 16px 4px; display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 46px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 15px; color: var(--muted);
 }
-.search input { flex: 1; border: 0; outline: 0; background: none; height: 100%; color: var(--text); }
+.search input { font-size: 16px; flex: 1; border: 0; outline: 0; background: none; height: 100%; color: var(--text); }
 .select-btn { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---------------------------------------------------------------- Barre d'onglets */
@@ -295,7 +295,7 @@ svg.lucide { width: 20px; height: 20px; stroke-width: 2; flex: none; }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 99px; outline: 0;
   background: linear-gradient(90deg, var(--cyan) var(--p, 0%), #e3e9f2 var(--p, 0%)); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--cyan); box-shadow: 0 3px 10px rgba(0,0,0,.18); }
-textarea.ta { width: 100%; min-height: 96px; border-radius: 16px; border: 1.5px solid var(--line); padding: 12px 14px; outline: 0; resize: vertical; background: var(--surface); font-size: 15px; }
+textarea.ta { width: 100%; min-height: 96px; border-radius: 16px; border: 1.5px solid var(--line); padding: 12px 14px; outline: 0; resize: vertical; background: var(--surface); font-size: 16px; }
 textarea.ta:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(0,184,200,.14); }
 
 .thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -382,3 +382,15 @@ textarea.ta:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(0,184,
   .page > *, .tabbar { max-width: 680px; margin-left: auto; margin-right: auto; }
   .tabbar { left: 0; right: 0; }
 }
+
+/* ---------------------------------------------------------------- Choix d'interface */
+.launch .login-sheet { display: grid; gap: 12px; }
+.choice { display: flex; align-items: center; gap: 14px; padding: 16px; text-align: left; width: 100%; color: var(--text); }
+.choice-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none; }
+.choice-ic svg { width: 24px; height: 24px; }
+.choice-body { flex: 1; min-width: 0; }
+.choice-body b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+.choice-body span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; line-height: 1.35; }
+.choice > svg { color: #b5c0d0; }
+.remember { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 14px; color: var(--text-2); margin-top: 6px; }
+.remember input { width: 20px; height: 20px; accent-color: var(--navy-700); }

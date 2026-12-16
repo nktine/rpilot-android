@@ -113,7 +113,7 @@ export function reserveView(page, { id, report }) {
     try {
       let paths = [];
       if (!native) {
-        const f = await pickFileWeb(); if (f) paths = [f];
+        paths = await pickFileWeb(src === 'camera', 4 - photos.length);
       } else if (src === 'camera') {
         const r = await Camera.takePhoto({ quality: 80, targetWidth: 1800, targetHeight: 1800, correctOrientation: true, saveToGallery: false });
         if (r.webPath) paths = [r.webPath];
@@ -171,10 +171,10 @@ export function reserveView(page, { id, report }) {
   return api;
 }
 
-function pickFileWeb() {
+function pickFileWeb(camera, max) {
   return new Promise((res) => {
-    const i = el('<input type="file" accept="image/*">');
-    i.onchange = () => { const f = i.files[0]; if (!f) return res(null); res(URL.createObjectURL(f)); };
+    const i = el(`<input type="file" accept="image/*" ${camera ? 'capture="environment"' : 'multiple'}>`);
+    i.onchange = () => res([...i.files].slice(0, max).map((f) => URL.createObjectURL(f)));
     i.click();
   });
 }

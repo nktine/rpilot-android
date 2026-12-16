@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app';
 import { ic } from '../icons.js';
-import { esc, $, initials, confirmSheet, native } from '../ui.js';
+import { esc, $, initials, confirmSheet, native, sheet } from '../ui.js';
+import { getStartup, setStartup } from './launch.js';
 import { openSite } from '../open.js';
 
 const LINKS = [
@@ -28,13 +29,29 @@ export function moreView(page, _p, { onLogout }) {
       <div class="label">Registre complet</div>
       <div class="card" style="overflow:hidden">${LINKS.map(([t, s, i, p]) => `<button class="menu-row" data-path="${p}"><div class="ic">${ic(i)}</div><div class="body"><div class="t">${t}</div><div class="s">${s}</div></div>${ic('external')}</button>`).join('')}</div>
     </div>
+    ${native ? '' : `<div class="section">
+      <div class="label">Interface au démarrage</div>
+      <div class="card" style="overflow:hidden">
+        <button class="menu-row" data-startup><div class="ic">${ic('layers')}</div><div class="body"><div class="t">À l’ouverture de l’app</div><div class="s" data-startup-label></div></div>${ic('chevron')}</button>
+      </div>
+    </div>`}
     <div class="section">
       <div class="card" style="overflow:hidden">
         <button class="menu-row" data-logout><div class="ic" style="background:var(--late-bg);color:var(--late)">${ic('logout')}</div><div class="body"><div class="t" style="color:var(--late)">Se déconnecter</div><div class="s">Retire l’accès de cet appareil</div></div></button>
       </div>
     </div>
     <div class="foot-note" data-ver>RPilot · Prevention-360</div>`;
+  const LABELS = { ask: 'Me demander à chaque fois', mobile: 'Toujours l’interface terrain', site: 'Toujours le registre complet' };
+  const lbl = $('[data-startup-label]', page);
+  if (lbl) lbl.textContent = LABELS[getStartup()];
   page.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-startup]')) {
+      const cur = getStartup();
+      const v = await sheet(`<h3>Au démarrage</h3><p>Interface ouverte depuis l’icône de l’écran d’accueil.</p>
+        <div class="card" style="overflow:hidden">${Object.entries(LABELS).map(([k, t]) => `<button class="menu-row" data-v="${k}"><div class="body"><div class="t">${t}</div></div>${k === cur ? ic('ok') : ''}</button>`).join('')}</div>`);
+      if (v) { setStartup(v); lbl.textContent = LABELS[v]; }
+      return;
+    }
     const l = e.target.closest('[data-path]');
     if (l) return openSite(l.dataset.path);
     if (e.target.closest('[data-logout]')) {
