@@ -1,0 +1,26 @@
+{
+  "appId": "fr.prevention360.rpilot",
+  "appName": "RPilot",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#071b33",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": false,
+      "backgroundColor": "#071b33",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#00000000"
+    },
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}

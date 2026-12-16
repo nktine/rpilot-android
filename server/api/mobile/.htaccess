@@ -1,0 +1,5 @@
+# API mobile RPilot
+Options -Indexes
+<FilesMatch "^lib\.php$">
+  Require all denied
+</FilesMatch>
